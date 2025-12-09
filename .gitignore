@@ -1,0 +1,22 @@
+# Java compiled files
+*.class
+
+# JavaFX cache
+*/javafx-cache/
+
+# Logs
+*.log
+
+# IntelliJ / VSCode / IDE files
+.idea/
+*.iml
+out/
+.vscode/
+
+# OS system files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# App-generated data files (runtime persistence)
+*.txt
