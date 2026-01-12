@@ -2,10 +2,13 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Representa uma fórmula de ração para um determinado tipo de animal,
  * composta por várias porções de ingredientes.
+ *
+ * Agora suporta nutrientes dinâmicos (proteína, energia, fibra, vitaminas, etc.)
  */
 public class FormulaRacao {
 
@@ -34,7 +37,7 @@ public class FormulaRacao {
     }
 
     /**
-     * Custo por kg da ração, com base na proporção e no preço por kg de cada ingrediente.
+     * Custo por kg da ração
      */
     public double calcularCustoPorKg() {
         double custo = 0.0;
@@ -44,71 +47,57 @@ public class FormulaRacao {
         return custo;
     }
 
-    public double calcularProteinaTotal() {
+    /**
+     * Calcula o valor total de um nutriente específico (ex: proteina, energia, vitaminaA)
+     */
+    public double calcularTotalNutriente(String nutriente) {
         double total = 0.0;
+        String chave = nutriente.toLowerCase();
+
         for (PorcaoIngrediente porcao : porcoes) {
-            total += porcao.getProporcao() * porcao.getIngrediente().getProteina();
+            Map<String, Double> nutrientes = porcao.getIngrediente().getNutrientesExtra();
+            Double valor = nutrientes.get(chave);
+
+            if (valor != null) {
+                total += porcao.getProporcao() * valor;
+            }
         }
         return total;
     }
 
-    public double calcularEnergiaTotal() {
-        double total = 0.0;
-        for (PorcaoIngrediente porcao : porcoes) {
-            total += porcao.getProporcao() * porcao.getIngrediente().getEnergia();
-        }
-        return total;
-    }
-
-    public double calcularFibraTotal() {
-        double total = 0.0;
-        for (PorcaoIngrediente porcao : porcoes) {
-            total += porcao.getProporcao() * porcao.getIngrediente().getFibra();
-        }
-        return total;
-    }
-    
+    /**
+     * Verifica se a fórmula cumpre todas as exigências nutricionais do animal
+     */
     public boolean cumpreExigencias() {
-        double proteina = calcularProteinaTotal();
-        double energia = calcularEnergiaTotal();
-        double fibra = calcularFibraTotal();
 
         for (ExigenciaNutriente ex : tipoAnimal.getExigencias()) {
-            String nomeNutriente = ex.getNutriente().toLowerCase();
-            double valor;
+            String nutriente = ex.getNutriente().toLowerCase();
+            double total = calcularTotalNutriente(nutriente);
 
-            switch (nomeNutriente) {
-                case "proteina":
-                    valor = proteina;
-                    break;
-                case "energia":
-                    valor = energia;
-                    break;
-                case "fibra":
-                    valor = fibra;
-                    break;
-                default:
-                    // se for um nutriente que ainda não tratamos, ignoramos
-                    continue;
-            }
-
-            if (valor < ex.getMinimo() || valor > ex.getMaximo()) {
-                return false; // basta falhar uma exigência
+            if (total < ex.getMinimo() || total > ex.getMaximo()) {
+                return false;
             }
         }
-
-        return true; // se nenhuma falhar, cumpre todas
+        return true;
     }
 
     @Override
     public String toString() {
-        return "FormulaRacao{" +
-                "tipoAnimal=" + tipoAnimal.getNome() +
-                ", custoPorKg=" + calcularCustoPorKg() +
-                ", proteina=" + calcularProteinaTotal() +
-                ", energia=" + calcularEnergiaTotal() +
-                ", fibra=" + calcularFibraTotal() +
-                ", porcoes=" + porcoes +
-                '}';
+        StringBuilder sb = new StringBuilder();
+        sb.append("Formula para ").append(tipoAnimal.getNome()).append("\n");
+        sb.append("Custo por kg: ").append(calcularCustoPorKg()).append("\n");
+
+        sb.append("Nutrientes:\n");
+        for (ExigenciaNutriente ex : tipoAnimal.getExigencias()) {
+            double total = calcularTotalNutriente(ex.getNutriente());
+            sb.append("- ")
+              .append(ex.getNutriente())
+              .append(": ")
+              .append(total)
+              .append("\n");
+        }
+
+        sb.append("Porções:\n").append(porcoes);
+        return sb.toString();
     }
 }

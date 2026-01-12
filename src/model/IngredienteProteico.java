@@ -1,13 +1,20 @@
 package model;
 
 /**
- * Exemplo de herança: um tipo específico de Ingrediente
- * focado em proteína (ex: farelo de soja).
+ * Ingrediente focado em proteína (ex: farelo de soja).
+ * Apenas pré-configura nutrientes no Map dinâmico.
  */
 public class IngredienteProteico extends Ingrediente {
 
-    public IngredienteProteico(String nome, double precoPorKg, double proteina, double energia, double fibra) {
-        super(nome, precoPorKg, proteina, energia, fibra);
+    public IngredienteProteico(String nome, double precoPorKg,
+                               double proteina, double energia, double fibra) {
+
+        super(nome, precoPorKg);
+
+        // nutrientes base
+        adicionarNutrienteExtra("proteina", proteina);
+        adicionarNutrienteExtra("energia", energia);
+        adicionarNutrienteExtra("fibra", fibra);
     }
 
     @Override
@@ -15,3 +22,4 @@ public class IngredienteProteico extends Ingrediente {
         return "[Proteico] " + super.toString();
     }
 }
+

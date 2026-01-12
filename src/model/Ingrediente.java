@@ -1,22 +1,21 @@
 package model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Ingrediente {
 
     private String nome;
     private double precoPorKg;
-    private double proteina; // %
-    private double energia;  // valor energético
-    private double fibra;    // %
 
-    public Ingrediente(String nome, double precoPorKg, double proteina, double energia, double fibra) {
+    // Nutrientes dinâmicos (proteina, energia, fibra, vitaminas, etc.)
+    private Map<String, Double> nutrientesExtra;
+
+    public Ingrediente(String nome, double precoPorKg) {
         this.nome = nome;
         this.precoPorKg = precoPorKg;
-        this.proteina = proteina;
-        this.energia = energia;
-        this.fibra = fibra;
+        this.nutrientesExtra = new HashMap<>();
     }
-
-    // Getters e setters (encapsulamento)
 
     public String getNome() {
         return nome;
@@ -34,32 +33,20 @@ public class Ingrediente {
         this.precoPorKg = precoPorKg;
     }
 
-    public double getProteina() {
-        return proteina;
+    public Map<String, Double> getNutrientesExtra() {
+        return nutrientesExtra;
     }
 
-    public void setProteina(double proteina) {
-        this.proteina = proteina;
+    public void adicionarNutrienteExtra(String nome, double valor) {
+        nutrientesExtra.put(nome.toLowerCase(), valor);
     }
 
-    public double getEnergia() {
-        return energia;
-    }
-
-    public void setEnergia(double energia) {
-        this.energia = energia;
-    }
-
-    public double getFibra() {
-        return fibra;
-    }
-
-    public void setFibra(double fibra) {
-        this.fibra = fibra;
+    public void removerNutrienteExtra(String nome) {
+        nutrientesExtra.remove(nome.toLowerCase());
     }
 
     @Override
     public String toString() {
-        return nome + " (Preço: " + precoPorKg + " €/kg)";
+        return nome + " (" + precoPorKg + " €/kg)";
     }
 }
